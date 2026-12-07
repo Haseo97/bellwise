@@ -1,0 +1,446 @@
+{
+ "capturedAt": 1796664124589,
+ "notionalUsd": 150,
+ "note": "Real Base mainnet snapshot captured during the regular US session by GET /api/snapshot. Used only by Replay mode (SIMULATED).",
+ "snapshot": {
+  "at": 1796664124589,
+  "chainId": 8453,
+  "tokens": [
+   {
+    "address": "0xb20000000000000000000078ee7ce2fE4908108C",
+    "ticker": "NVDA",
+    "symbol": "NVDAc",
+    "name": "NVIDIA Corporation",
+    "decimals": 8,
+    "multiplierWad": "1000537939576369481",
+    "multiplier": 1.000537939,
+    "apiMultiplier": 1.0005379395763694,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0x04689a41629776563E6822F76f2e57D148d28513",
+     "description": "Coinbase NVDA",
+     "answer": 130.76730708,
+     "updatedAt": 1796663004,
+     "roundId": "36893488147419105508",
+     "paused": false
+    },
+    "nav": {
+     "price": 130.76730708,
+     "updatedAt": "2026-12-07T17:03:24Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+     "priceUsd": 130.9489096630701,
+     "spotUsd": 130.94815631543315,
+     "impactPct": 0.0005753022097820804,
+     "notionalUsd": 150,
+     "liquidityUsd": 2803638.15,
+     "at": 1796664118996
+    },
+    "openGap": {
+     "priorClose": 139.28738791,
+     "priorCloseAt": 1796417895,
+     "sessionPrint": 130.25042918,
+     "sessionPrintAt": 1796653820
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xB200000000000000000000Ab99cFa739E253872B",
+    "ticker": "MSFT",
+    "symbol": "MSFTc",
+    "name": "Microsoft Corporation",
+    "decimals": 8,
+    "multiplierWad": "1000000000000000000",
+    "multiplier": 1,
+    "apiMultiplier": 1,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0xeB10A6c9aa7E537aEd766C08c35Dae35B321b18c",
+     "description": "Coinbase MSFT",
+     "answer": 452.9345,
+     "updatedAt": 1796659221,
+     "roundId": "36893488147419104201",
+     "paused": false
+    },
+    "nav": {
+     "price": 452.9345,
+     "updatedAt": "2026-12-07T16:00:21Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0x2740C0faAb738F6e346e545fDE02aEF9B1A01ee7",
+     "priceUsd": 452.1055232375457,
+     "spotUsd": 452.1020484743816,
+     "impactPct": 0.0007685793895095827,
+     "notionalUsd": 150,
+     "liquidityUsd": 373740.47,
+     "at": 1796664118921
+    },
+    "openGap": {
+     "priorClose": 450.1108,
+     "priorCloseAt": 1796417786,
+     "sessionPrint": 455.2476,
+     "sessionPrintAt": 1796653848
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb2000000000000000000002D0BA3164cc74f58B7",
+    "ticker": "GOOGL",
+    "symbol": "GOOGLc",
+    "name": "Alphabet Inc.",
+    "decimals": 8,
+    "multiplierWad": "1000377118676784179",
+    "multiplier": 1.000377118,
+    "apiMultiplier": 1.0003771186767842,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0x5bF49E0ffA937CE2FfF033c739aD7C634c4D34F2",
+     "description": "Coinbase GOOGL",
+     "answer": 289.21027547,
+     "updatedAt": 1796654556,
+     "roundId": "36893488147419104363",
+     "paused": false
+    },
+    "nav": {
+     "price": 289.21027547,
+     "updatedAt": "2026-12-07T14:42:36Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3",
+     "priceUsd": 289.02165687445233,
+     "spotUsd": 289.0206823200268,
+     "impactPct": 0.0003371919330197315,
+     "notionalUsd": 150,
+     "liquidityUsd": 1818524.98,
+     "at": 1796664118912
+    },
+    "openGap": {
+     "priorClose": 285.27181577,
+     "priorCloseAt": 1796417430,
+     "sessionPrint": 287.74972488,
+     "sessionPrintAt": 1796653956
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb2000000000000000000008bC8786B856E61707C",
+    "ticker": "META",
+    "symbol": "METAc",
+    "name": "Meta Platforms Inc.",
+    "decimals": 8,
+    "multiplierWad": "1000313792289598084",
+    "multiplier": 1.000313792,
+    "apiMultiplier": 1.0003137922895982,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0x6526aE6797A76123638b863AeE4dD27Ba4E4b27D",
+     "description": "Coinbase META",
+     "answer": 656.63380699,
+     "updatedAt": 1796663681,
+     "roundId": "36893488147419104939",
+     "paused": false
+    },
+    "nav": {
+     "price": 656.63380699,
+     "updatedAt": "2026-12-07T17:14:41Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0xd072410fa13D242e1d53721Bcf7AF02e3455DC96",
+     "priceUsd": 654.4807870838304,
+     "spotUsd": 654.4759610979489,
+     "impactPct": 0.0007373816867772831,
+     "notionalUsd": 150,
+     "liquidityUsd": 1116971.81,
+     "at": 1796664118975
+    },
+    "openGap": {
+     "priorClose": 624.3864912,
+     "priorCloseAt": 1796414639,
+     "sessionPrint": 646.61871531,
+     "sessionPrintAt": 1796654015
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb200000000000000000000397293Cb8cda9a10c5",
+    "ticker": "SNDK",
+    "symbol": "SNDKc",
+    "name": "Sandisk Corporation",
+    "decimals": 8,
+    "multiplierWad": "8000000000000000000",
+    "multiplier": 8,
+    "apiMultiplier": 8,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0x388b0dC46C0Fb05A74BeE0994fa5b02c6Fcca2eA",
+     "description": "Coinbase SNDK",
+     "answer": 724.8152,
+     "updatedAt": 1796663603,
+     "roundId": "36893488147419110012",
+     "paused": false
+    },
+    "nav": {
+     "price": 724.8152,
+     "updatedAt": "2026-12-07T17:13:23Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0x2836e062a3fe75943a7F4A552E2365b98E414E75",
+     "priceUsd": 723.0712015442872,
+     "spotUsd": 723.0605707840145,
+     "impactPct": 0.001470244776458074,
+     "notionalUsd": 150,
+     "liquidityUsd": 959826.02,
+     "at": 1796664119150
+    },
+    "openGap": {
+     "priorClose": 819.128,
+     "priorCloseAt": 1796417287,
+     "sessionPrint": 726.7,
+     "sessionPrintAt": 1796653848
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+    "ticker": "AAPL",
+    "symbol": "AAPLc",
+    "name": "Apple Inc.",
+    "decimals": 8,
+    "multiplierWad": "1000500389301980219",
+    "multiplier": 1.000500389,
+    "apiMultiplier": 1.0005003893019802,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0x787f13dEa48Db0897CbCDD985de77809D837F988",
+     "description": "Coinbase AAPL",
+     "answer": 346.11297961,
+     "updatedAt": 1796661472,
+     "roundId": "36893488147419103920",
+     "paused": false
+    },
+    "nav": {
+     "price": 346.11297961,
+     "updatedAt": "2026-12-07T16:37:52Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0xF5FCB9CDAFcE67d50AfEf298F88E709d2B946BA6",
+     "priceUsd": 346.6097019013298,
+     "spotUsd": 346.6084364493432,
+     "impactPct": 0.0003650955526568467,
+     "notionalUsd": 150,
+     "liquidityUsd": 308771.29,
+     "at": 1796664120927
+    },
+    "openGap": {
+     "priorClose": 346.13313969,
+     "priorCloseAt": 1796410151,
+     "sessionPrint": 351.61835805,
+     "sessionPrintAt": 1796654118
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb200000000000000000000d9192b6B456483C2E8",
+    "ticker": "AMZN",
+    "symbol": "AMZNc",
+    "name": "Amazon.com Inc.",
+    "decimals": 8,
+    "multiplierWad": "1000000000000000000",
+    "multiplier": 1,
+    "apiMultiplier": 1,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0x06A8E4b3aBB3B7543d8396FB2B763d22820cB295",
+     "description": "Coinbase AMZN",
+     "answer": 255.6,
+     "updatedAt": 1796659222,
+     "roundId": "36893488147419104374",
+     "paused": false
+    },
+    "nav": {
+     "price": 255.6,
+     "updatedAt": "2026-12-07T16:00:22Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0x532e0F46d1e528507FC9454d5847C231f23bDDf6",
+     "priceUsd": 255.81612891700328,
+     "spotUsd": 255.81466738976948,
+     "impactPct": 0.0005713226879144884,
+     "notionalUsd": 150,
+     "liquidityUsd": 1517794.02,
+     "at": 1796664120936
+    },
+    "openGap": {
+     "priorClose": 253.76085,
+     "priorCloseAt": 1796414616,
+     "sessionPrint": 255.0955,
+     "sessionPrintAt": 1796653940
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb2000000000000000000001e800a7f5189430cD0",
+    "ticker": "TSLA",
+    "symbol": "TSLAc",
+    "name": "Tesla Inc.",
+    "decimals": 8,
+    "multiplierWad": "1000000000000000000",
+    "multiplier": 1,
+    "apiMultiplier": 1,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0xFaf869185383a24F8cb00e27BdA6b63B9905DCb4",
+     "description": "Coinbase TSLA",
+     "answer": 366.785,
+     "updatedAt": 1796662872,
+     "roundId": "36893488147419105124",
+     "paused": false
+    },
+    "nav": {
+     "price": 366.785,
+     "updatedAt": "2026-12-07T17:01:12Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0x7A33000372f3F028f074182CCb9d16cBEEfBF920",
+     "priceUsd": 366.4589772628329,
+     "spotUsd": 366.4520479172698,
+     "impactPct": 0.0018909283226786755,
+     "notionalUsd": 150,
+     "liquidityUsd": 300882.04,
+     "at": 1796664123715
+    },
+    "openGap": {
+     "priorClose": 412.264,
+     "priorCloseAt": 1796417492,
+     "sessionPrint": 364.742775,
+     "sessionPrintAt": 1796653838
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb2000000000000000000007b9fcbd005511aCBd5",
+    "ticker": "SPCX",
+    "symbol": "SPCXc",
+    "name": "Space Exploration Technologies Corp.",
+    "decimals": 8,
+    "multiplierWad": "1000000000000000000",
+    "multiplier": 1,
+    "apiMultiplier": 1,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0x6A634B235903C4ad6376892180d6fF8612e3Fa68",
+     "description": "Coinbase SPCX",
+     "answer": 129.525,
+     "updatedAt": 1796661290,
+     "roundId": "36893488147419106517",
+     "paused": false
+    },
+    "nav": {
+     "price": 129.525,
+     "updatedAt": "2026-12-07T16:34:50Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0x880dB7Dda4407D99508574E680d067D1164B3cFE",
+     "priceUsd": 129.38981471326778,
+     "spotUsd": 129.38686154053173,
+     "impactPct": 0.002282436331557669,
+     "notionalUsd": 150,
+     "liquidityUsd": 931661.95,
+     "at": 1796664123721
+    },
+    "openGap": {
+     "priorClose": 131.93625,
+     "priorCloseAt": 1796417273,
+     "sessionPrint": 131.69,
+     "sessionPrintAt": 1796653816
+    },
+    "announcements": [],
+    "errors": []
+   },
+   {
+    "address": "0xb2000000000000000000004884b426556b92883d",
+    "ticker": "MSTR",
+    "symbol": "MSTRc",
+    "name": "Strategy Inc.",
+    "decimals": 8,
+    "multiplierWad": "1000000000000000000",
+    "multiplier": 1,
+    "apiMultiplier": 1,
+    "pending": null,
+    "pausedFeatures": [],
+    "apiPausedFeatures": [],
+    "oracle": {
+     "feed": "0xB3cE282CD188b35DA0E38D8Bc7d58e33173D202a",
+     "description": "Coinbase MSTR",
+     "answer": 63.3605,
+     "updatedAt": 1796662880,
+     "roundId": "36893488147419109042",
+     "paused": false
+    },
+    "nav": {
+     "price": 63.3605,
+     "updatedAt": "2026-12-07T17:01:20Z"
+    },
+    "quote": {
+     "source": "aerodrome-metaquoter",
+     "pool": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153",
+     "priceUsd": 63.40050162815024,
+     "spotUsd": 63.39694794413207,
+     "impactPct": 0.005605449683954156,
+     "notionalUsd": 150,
+     "liquidityUsd": 344622.19,
+     "at": 1796664125702
+    },
+    "openGap": {
+     "priorClose": 64.265,
+     "priorCloseAt": 1796417901,
+     "sessionPrint": 63.593575,
+     "sessionPrintAt": 1796653846
+    },
+    "announcements": [],
+    "errors": []
+   }
+  ],
+  "sources": [
+   "api.coinbase.com/v1/tokenized-stocks",
+   "Base mainnet: B20 token precompiles, Chainlink NAV feeds, Coinbase oracle registry",
+   "Aerodrome MetaDEX Metaquoter (eth_call)"
+  ]
+ }
+}

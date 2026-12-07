@@ -1,0 +1,19 @@
+{
+  "chainId": 84532,
+  "marketSessionGate": "0xcab91fe8561762535a4fbc6772e98c4b0c8e09ae",
+  "basketScheduler": "0x9f4f8457169a7d1f5a6dbe83ce903a49fdf458b4",
+  "deployBlock": 68740967,
+  "deployTx": "0x26d34815fa960fd45a7efc751097673999df3bdbbd3ca1949d37452295217a3c",
+  "feeds": {
+    "NVDA": "0x7a932d9fac30146bf937e48668994abca58b42a6",
+    "MSFT": "0xb6ac0af6517285315bfc17b94f2302e3dc90e534",
+    "GOOGL": "0x4ecf3c528fea2bd071fc1684c31e10eee9905817",
+    "META": "0x5f1def2a5d57ad975499cf21a89bcf24b656e11e",
+    "SNDK": "0xeb6cf125fc831d6e02b8f07e8d5225e603423247",
+    "TSLA": "0xe0f18a626233e03ce9f779d241d3c8dd69cec915",
+    "SPCX": "0xdf0cec2eb11f0091159fa335b4f1a22185fc6c79",
+    "MSTR": "0x71deece3c60235e111189c2abc94962156f3316b",
+    "AAPL": "0x024b9e800fb4a40e6622986e24a9808eeba9dbd7",
+    "AMZN": "0xb9473330aad2f9ab9c2013d7edb570d8e7309ea3"
+  }
+}
