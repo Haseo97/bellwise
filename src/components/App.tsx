@@ -26,6 +26,7 @@ import { Schedule } from "./steps/Schedule";
 import { Activity } from "./steps/Activity";
 import { ExecutionHistory } from "./ExecutionHistory";
 
+
 // Wallet code (wagmi/viem) is only loaded when the user opens the onchain path.
 const OnchainSchedule = dynamic(() => import("./onchain/OnchainSchedule"), {
   ssr: false,
@@ -95,6 +96,8 @@ function Flow() {
   const [mountedStep, setMountedStep] = useState<Step>("landing");
   const navigated = useRef(false);
   const [replay, setReplay] = useState<ReplayData | null>(null);
+  // Checkbox reflects the click immediately while the stored snapshot loads.
+  const [replayPending, setReplayPending] = useState(false);
   const now = useNow(5000);
   const theme = themeById(themeId)!;
 
@@ -160,9 +163,17 @@ function Flow() {
   );
   const evaluation = replayEvaluation ?? liveEvaluation;
   const toggleReplay = async (on: boolean) => {
-    if (!on) return setReplay(null);
-    const { loadReplay } = await import("@/lib/client/replay");
-    setReplay(await loadReplay());
+    if (!on) {
+      setReplayPending(false);
+      return setReplay(null);
+    }
+    setReplayPending(true);
+    try {
+      const { loadReplay } = await import("@/lib/client/replay");
+      setReplay(await loadReplay());
+    } finally {
+      setReplayPending(false);
+    }
   };
 
   // Simulated scheduler: checks due schedules every 30 s while the page is open.
@@ -343,6 +354,7 @@ function Flow() {
                 onRetry={load}
                 replay={replay ? { capturedAt: replay.capturedAt, notionalUsd: replay.notionalUsd } : null}
                 onToggleReplay={toggleReplay}
+                replayPending={replayPending}
                 mainnetSlot={
                   mainnetExecutionEnabled() ? (
                     <MainnetExecute
