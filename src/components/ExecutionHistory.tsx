@@ -97,7 +97,7 @@ export function ExecutionHistory({
                     )
                     .join(" · ")}
                 </p>
-                <p className="num mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                <p className="num mt-1 flex flex-wrap gap-x-4 text-xs text-muted [&_a]:inline-block [&_a]:py-1">
                   <a
                     className="underline"
                     href={`https://basescan.org/tx/${r.approve.tx}`}
@@ -163,7 +163,7 @@ export function ExecutionHistory({
                     {fmt(r.at)} · signed in your wallet, stored in this browser
                   </span>
                 </div>
-                <p className="num mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                <p className="num mt-1 flex flex-wrap gap-x-4 text-xs text-muted [&_a]:inline-block [&_a]:py-1">
                   {r.mainnet?.approveTx && (
                     <a
                       className="underline"
