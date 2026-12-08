@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DateTime } from "luxon";
+import { gateReasonLabel } from "@/lib/market/gateLabel";
 
 interface Row {
   ticker: string;
@@ -31,17 +32,6 @@ const ago = (ms: number) => {
   return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.floor(m / 60)} h ${m % 60} min ago` : `${Math.floor(m / 1440)} days ago`;
 };
 
-const EXPLAIN: Record<string, string> = {
-  Live: "Live",
-  NoSession: "No attested session now",
-  BeforeOpenMargin: "Opening margin",
-  AfterCloseMargin: "Closing margin",
-  FeedStale: "Feed older than heartbeat + grace",
-  FeedNotThisSession: "No feed update since the open",
-  Paused: "Feed paused",
-  CorporateActionPending: "Corporate action pending",
-  FeedNotRegistered: "Not registered",
-};
 
 /** Live isSessionLive() per registered token, read from the Base Sepolia gate every 30 s. */
 export function GateStatus() {
@@ -118,7 +108,15 @@ export function GateStatus() {
                       <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${r.live ? "bg-good-soft text-good" : "bg-bad-soft text-bad"}`}>
                         {r.live ? "true" : "false"}
                       </span>{" "}
-                      <span className="text-xs text-muted">{EXPLAIN[r.reason] ?? r.reason}</span>
+                      <span className="text-xs text-muted">
+                        {gateReasonLabel({
+                          reason: r.reason,
+                          now: d.chainTime ?? Date.now(),
+                          session: d.session ? { openTs: d.session.openTs, closeTs: d.session.closeTs } : null,
+                          openMarginSec: d.params?.openMargin ?? 300,
+                          closeMarginSec: d.params?.closeMargin ?? 300,
+                        })}
+                      </span>
                     </td>
                     <td className="num py-2 pr-3 text-right">{r.answer != null ? `$${r.answer.toFixed(2)}` : "—"}</td>
                     <td className="num py-2 pr-3 text-right text-xs text-muted">
