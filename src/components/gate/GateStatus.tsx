@@ -111,7 +111,7 @@ export function GateStatus() {
                       <span className="text-xs text-muted">
                         {gateReasonLabel({
                           reason: r.reason,
-                          now: d.chainTime ?? Date.now(),
+                          now: d.chainTime ?? 0,
                           session: d.session ? { openTs: d.session.openTs, closeTs: d.session.closeTs } : null,
                           openMarginSec: d.params?.openMargin ?? 300,
                           closeMarginSec: d.params?.closeMargin ?? 300,
