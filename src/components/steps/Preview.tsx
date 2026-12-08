@@ -3,6 +3,7 @@
 import { AnimatePresence, m } from "motion/react";
 import { DateTime } from "luxon";
 import type { ReactNode } from "react";
+import { MainnetOffCard } from "./MainnetOffCard";
 import type { Evaluation, TokenEvaluation } from "@/lib/evaluate";
 import { formatAge } from "@/lib/checks";
 import { CheckChip } from "../CheckChip";
@@ -111,8 +112,10 @@ export function Preview({
   replay,
   onToggleReplay,
   mainnetSlot,
+  replayPending = false,
 }: {
   mainnetSlot?: ReactNode;
+  replayPending?: boolean;
   replay: { capturedAt: number; notionalUsd: number } | null;
   onToggleReplay: (on: boolean) => void;
   evaluation: Evaluation | null;
@@ -183,7 +186,7 @@ export function Preview({
                 : `Real Base mainnet data · snapshot ${formatAge(Math.max(0, e.now - (e.tokens[0]?.token.quote?.at ?? e.now)))} old`}
             </p>
             <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm">
-              <input type="checkbox" checked={!!replay} onChange={(ev) => onToggleReplay(ev.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+              <input type="checkbox" checked={!!replay || replayPending} disabled={replayPending} onChange={(ev) => onToggleReplay(ev.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
               Replay mode <span className="text-xs text-muted">(stored in-session snapshot, for reviewing outside market hours)</span>
             </label>
           </div>
@@ -317,6 +320,7 @@ export function Preview({
         <p className="mt-3 text-xs text-muted">Simulation uses real reference prices and real quotes, writes nothing onchain, and is labelled SIMULATED.</p>
       </div>
 
+      {!mainnetSlot && <MainnetOffCard />}
       {mainnetSlot && (
         <div className="card p-5 sm:p-6">
           <h3 className="display text-2xl">Execute on Base mainnet</h3>

@@ -158,7 +158,7 @@ contract MyVault is SessionGated {
 
 ## Mainnet execution (experimental)
 
-Off by default. With `NEXT_PUBLIC_MAINNET_EXECUTION=1` the Preview shows **Execute on Base mainnet**, enabled only when a wallet is connected on Base mainnet (8453), every pre-trade check passes on live data (not replay), the amount is ≤ $25 (`MAINNET_MAX_USD`) and the user ticks "I am not a U.S. person and tokenized stocks are available in my jurisdiction." (not stored, no KYC). Flow (`src/lib/mainnet/execution.ts`, `src/components/onchain/MainnetExecute.tsx`):
+Off by default (the public site shows a read-only "Base mainnet execution · off on this deployment" card with the verified run). With `NEXT_PUBLIC_MAINNET_EXECUTION=1` the Preview shows **Execute on Base mainnet**, enabled only when a wallet is connected on Base mainnet (8453), every pre-trade check passes on live data (not replay), the amount is ≤ $25 (`MAINNET_MAX_USD`) and the user ticks "I am not a U.S. person and tokenized stocks are available in my jurisdiction." (not stored, no KYC). Flow (`src/lib/mainnet/execution.ts`, `src/components/onchain/MainnetExecute.tsx`):
 
 1. Re-verify every token against the Coinbase Tokenized Stocks API and nav-feeds endpoint (`/api/verify-tokens`); abort on any mismatch.
 2. Split the amount by basket weight; the cash buffer stays in the wallet as USDC.
