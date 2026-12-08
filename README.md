@@ -93,7 +93,7 @@ flowchart LR
     BS[BasketScheduler<br/>paper ledger · SessionGated]
     MF[MockNavFeed ×10<br/>mainnet mirrors]
   end
-  GH[GitHub Actions cron<br/>every 5 min] --> KEEP
+  GH[GitHub Actions loop<br/>every 5 min] --> KEEP
   UI --> SNAP --> API & B20 & CL & REG & AERO
   UI --> SIM --> SNAP
   W -->|createSchedule| BS
@@ -210,7 +210,7 @@ Scripts: `npm run verify:addresses`, `npm run verify:multiplier`, `npx tsx --env
 | `NEXT_PUBLIC_SCHEDULER_ADDRESS` | client | Overrides the deployed scheduler address |
 | `NEXT_PUBLIC_BUILDER_CODE` | client + keeper | ERC-8021 Builder Code; appended to every transaction as `dataSuffix` |
 
-Keeper trigger: `.github/workflows/keeper.yml` calls `KEEPER_URL` (e.g. `https://<host>/api/keeper`) with `CRON_SECRET` every 5 minutes (GitHub may delay scheduled runs).
+Keeper trigger: `.github/workflows/keeper.yml` calls `KEEPER_URL` (e.g. `https://<host>/api/keeper`) with `CRON_SECRET` every 5 minutes. GitHub runs `*/5` schedules best-effort (observed: about twice a day for this repo, which left the Sepolia feed mirrors hours behind), so each run loops for ~5h40m and then dispatches the next run itself; the schedule only restarts the chain if it breaks.
 
 ### Deploy the contracts
 

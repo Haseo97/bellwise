@@ -4,7 +4,7 @@ import { runKeeper } from "@/lib/server/keeper";
 export const maxDuration = 60;
 
 /**
- * Keeper endpoint. Triggered every 5 minutes by .github/workflows/keeper.yml (or Vercel Cron).
+ * Keeper endpoint. Called every 5 minutes by the looping .github/workflows/keeper.yml.
  * Requires `Authorization: Bearer $CRON_SECRET`.
  */
 async function handle(req: NextRequest) {

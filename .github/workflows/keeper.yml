@@ -1,24 +1,47 @@
 name: keeper
 
-# Runs the Bellwise keeper every 5 minutes. The keeper itself decides whether to act:
-# it checks getExecutionWindow (NYSE session + 5 min margins) + every pre-trade check and only calls
-# execute() when all pass. GitHub may delay or drop scheduled runs under load; skips are idempotent.
+# Calls the Bellwise keeper endpoint every 5 minutes. The keeper itself decides whether to act: it mirrors
+# the mainnet NAV feeds, attests sessions, checks getExecutionWindow (NYSE session + 5 min margins) and every
+# pre-trade check, and only calls execute() when all pass.
+#
+# GitHub runs "*/5" schedules best-effort and, for small repos, often only a few times a day. So each run
+# loops for ~5h40m (one call every 5 min) and then dispatches the next run itself. The schedule stays as a
+# restarter if the chain ever breaks; `concurrency` keeps at most one run active (one queued).
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch: {}
 
-permissions: {}
+permissions:
+  actions: write # only to dispatch the next run of this workflow
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
 
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 350
     steps:
-      - name: Call keeper endpoint
+      - name: Call keeper every 5 minutes (~5h40m)
         env:
           KEEPER_URL: ${{ secrets.KEEPER_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          LOOP_MINUTES: "340"
         run: |
           if [ -z "$KEEPER_URL" ] || [ -z "$CRON_SECRET" ]; then echo "KEEPER_URL / CRON_SECRET not configured"; exit 0; fi
-          curl -sS --fail-with-body -m 90 -H "Authorization: Bearer $CRON_SECRET" "$KEEPER_URL"
+          end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
+          while :; do
+            echo "== $(date -u +%FT%TZ)"
+            curl -sS --fail-with-body -m 90 -H "Authorization: Bearer $CRON_SECRET" "$KEEPER_URL" || echo "keeper call failed"
+            echo
+            [ $(( $(date +%s) + 300 )) -lt "$end" ] || break
+            sleep 300
+          done
+
+      - name: Dispatch the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run keeper.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
