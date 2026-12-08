@@ -1,0 +1,85 @@
+[
+  {
+    "chainId": 8453,
+    "account": "0x26a836e733377a91b89b3a2fbad24d2d2d179858",
+    "approve": {
+      "tx": "0x2e16badd55d2c50dfa3b20ac7e707809de35ff7d625a3ee9045de475b51ef5d1",
+      "block": 67753172,
+      "at": 1796741010000,
+      "amount": "900000",
+      "spender": "0x9Ee35Bf1bd69a03c6F0393582030fCe8Bb93D418",
+      "builderCode": "bc_57otucwv",
+      "approvalEvents": 1
+    },
+    "legs": [
+      {
+        "ticker": "NVDA",
+        "token": "0xb20000000000000000000078ee7ce2fE4908108C",
+        "tx": "0xe63c082c32fb7b2123b083e208f901e771ce05f5c34eb61fdbf86d3fea939710",
+        "block": 67753254,
+        "at": 1796741026000,
+        "usdcIn": "180000",
+        "usdcPaid": "180000",
+        "minOut": "136050",
+        "received": "136626",
+        "gasUsed": "285281",
+        "builderCode": "bc_57otucwv"
+      },
+      {
+        "ticker": "MSFT",
+        "token": "0xB200000000000000000000Ab99cFa739E253872B",
+        "tx": "0xc917371bf728f00b83185b645ae137c999205696350360304d9146aae2a80e07",
+        "block": 67753341,
+        "at": 1796741043000,
+        "usdcIn": "180000",
+        "usdcPaid": "180000",
+        "minOut": "37929",
+        "received": "38077",
+        "gasUsed": "378738",
+        "builderCode": "bc_57otucwv"
+      },
+      {
+        "ticker": "GOOGL",
+        "token": "0xb2000000000000000000002D0BA3164cc74f58B7",
+        "tx": "0xc13346d4130dd68d1a43d2a6fed45faef7d7d5e249d430303b39d5790b2d46b2",
+        "block": 67753425,
+        "at": 1796741060000,
+        "usdcIn": "180000",
+        "usdcPaid": "180000",
+        "minOut": "62027",
+        "received": "62356",
+        "gasUsed": "384615",
+        "builderCode": "bc_57otucwv"
+      },
+      {
+        "ticker": "META",
+        "token": "0xb2000000000000000000008bC8786B856E61707C",
+        "tx": "0x06ca650e687b99cd6d501ca24702a5714c1f4174625cfa907234f94fe5069943",
+        "block": 67753503,
+        "at": 1796741076000,
+        "usdcIn": "180000",
+        "usdcPaid": "180000",
+        "minOut": "26907",
+        "received": "26993",
+        "gasUsed": "370490",
+        "builderCode": "bc_57otucwv"
+      },
+      {
+        "ticker": "SNDK",
+        "token": "0xb200000000000000000000397293Cb8cda9a10c5",
+        "tx": "0x6a886caa434da5e04b27e59e420a5b973524e05607bb91998d643ba75c0a088b",
+        "block": 67753579,
+        "at": 1796741091000,
+        "usdcIn": "180000",
+        "usdcPaid": "180000",
+        "minOut": "24749",
+        "received": "24829",
+        "gasUsed": "381721",
+        "builderCode": "bc_57otucwv"
+      }
+    ],
+    "usdcInTotal": "900000",
+    "allowanceNow": "0",
+    "verifiedWith": "scripts/verify-mainnet-run.ts"
+  }
+]
