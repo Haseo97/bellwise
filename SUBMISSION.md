@@ -14,7 +14,7 @@ Bellwise turns a theme into a rule-based basket of tokenized stocks on Base and 
 - Solidity (Foundry): `MarketSessionGate` (attested sessions, margins, heartbeat-aware current-session feed checks, pause and corporate-action flags, custom-error reasons) + `SessionGated` modifier; `BasketScheduler` paper ledger gated per leg by the gate, oracle-price fills, a feed allowlist and spam-resistant skips (hardened after an internal audit), `MockNavFeed` mirrors, tests for every revert/skip path (100% line/branch coverage), deploy script.
 - Keeper (route handler + GitHub Actions cron) that mirrors mainnet feeds to Sepolia, attests sessions and corporate actions in the gate, and calls `execute` only when every off-chain check passes; ERC-8021 Builder Code `dataSuffix` on every transaction.
 - `/gate` page for builders (live `isSessionLive` table, integration snippet, trust assumptions).
-- Experimental, flag-gated, user-signed Base mainnet execution: exact USDC approval, one Aerodrome swap per leg with `amountOutMin` from a fresh quote, $25 cap, token addresses re-verified against the Coinbase API.
+- Experimental, flag-gated, user-signed Base mainnet execution: exact USDC approval, one Aerodrome swap per leg with `amountOutMin` from a fresh quote, $25 cap, token addresses re-verified against the Coinbase API; off by default in production. One real user-signed run (AI Compute, $1) on 2026-12-08, verified onchain: approve https://basescan.org/tx/0x2e16badd55d2c50dfa3b20ac7e707809de35ff7d625a3ee9045de475b51ef5d1 + 5 swaps (links in the README).
 
 No pre-existing code. Open-source dependencies and licenses are listed in the README.
 

@@ -18,8 +18,8 @@ Built for the Base “Stocksmaxxing” Builder Quest, track **Programmable Stock
 2. **Set rules**: amount per buy, max % per stock, USDC cash buffer, minimum order size. Weights recompute live while you drag.
 3. **Preview with live checks** using real Base mainnet data: token quote vs Chainlink reference price, deviation, multiplier, and a pass/fail chip with a plain-English reason for every pre-trade check.
 4. **Buy now (simulate)** or **schedule** daily/weekly/monthly buys. Runs execute **only in the regular US session** (NYSE calendar, holidays, early closes, DST-safe, 5-minute safety margins) and only after every check passes. Skips are logged with the reason.
-5. **Execution history** (landing + Activity) lists real `BasketExecuted` events read from the Sepolia contract, with Basescan links. No placeholder rows.
-6. **Optional, user-signed Base mainnet execution** (feature flag `NEXT_PUBLIC_MAINNET_EXECUTION`, off by default). See [Mainnet execution (experimental)](#mainnet-execution-experimental).
+5. **Execution history** (landing + Activity) lists real `BasketExecuted` events read from the Sepolia contract and verified user-signed Base mainnet runs, with Basescan links. No placeholder rows.
+6. **Optional, user-signed Base mainnet execution** (feature flag `NEXT_PUBLIC_MAINNET_EXECUTION`, off by default in production), with one [verified mainnet run](#verified-mainnet-run). See [Mainnet execution (experimental)](#mainnet-execution-experimental).
 7. **MarketSessionGate** (`/gate`): the market-hours logic as a reusable onchain primitive for other Base protocols. See [MarketSessionGate](#marketsessiongate).
 8. **Replay mode** (preview toggle) re-runs every check against a real mainnet snapshot captured during a regular session (`src/data/replay-snapshot.json`, captured 2026-12-07 12:22 ET). It is bannered "REPLAY … not live data, SIMULATED" so reviewers outside market hours can see a passing run without it ever being presented as live.
 
@@ -166,7 +166,22 @@ Off by default. With `NEXT_PUBLIC_MAINNET_EXECUTION=1` the Preview shows **Execu
 4. One **exact** USDC approval (never unlimited) to the Aerodrome SwapRouter, then one `exactInputSingle` swap per leg. The user signs every transaction; the ERC-8021 Builder Code suffix is appended to each.
 5. A **MAINNET** receipt (legs, amounts, tx hashes) is stored in the browser and shown in Activity and the landing Execution history with Basescan links.
 
-Router: **Aerodrome Slipstream SwapRouter `0x9Ee35Bf1bd69a03c6F0393582030fCe8Bb93D418`** — listed in the official Aero docs (https://app.aero.xyz/docs/security, "Aero Slipstream"), source verified on Sourcify (exact match, `SwapRouter`), and `factory()` returns the CL factory that created the tokenized-stock USDC pools (checked onchain). Swaps send an explicit gas limit (estimate × 1.5, min 600k): the pools' swap hook checks `gasleft()`, so a raw wallet estimate can be a few hundred gas short and revert with `IG`. Every quote is refreshed right before its swap. If a run stops after the approval, the card offers a one-click reset of the remaining allowance to 0. The whole flow (exact approval, one swap per leg for all ten tokens, `amountOutMinimum` revert, interrupted run + reset) was exercised on a local Base mainnet fork with `scripts/fork-mainnet-exec.ts` and through the UI; no real transaction was sent. Experimental and unaudited: use small amounts.
+Router: **Aerodrome Slipstream SwapRouter `0x9Ee35Bf1bd69a03c6F0393582030fCe8Bb93D418`** — listed in the official Aero docs (https://app.aero.xyz/docs/security, "Aero Slipstream"), source verified on Sourcify (exact match, `SwapRouter`), and `factory()` returns the CL factory that created the tokenized-stock USDC pools (checked onchain). Swaps send an explicit gas limit (estimate × 1.5, min 600k): the pools' swap hook checks `gasleft()`, so a raw wallet estimate can be a few hundred gas short and revert with `IG`. Every quote is refreshed right before its swap. If a run stops after the approval, the card offers a one-click reset of the remaining allowance to 0. The whole flow (exact approval, one swap per leg for all ten tokens, `amountOutMinimum` revert, interrupted run + reset) was also exercised on a local Base mainnet fork with `scripts/fork-mainnet-exec.ts`. Experimental and unaudited: use small amounts.
+
+### Verified mainnet run
+
+One user-signed run on Base mainnet, AI Compute basket, $1 order ($0.90 swapped, $0.10 cash buffer kept as USDC), 2026-12-08 09:43–09:44 ET, wallet [`0x26a8…9858`](https://basescan.org/address/0x26a836E733377A91b89b3a2fBaD24d2D2d179858). Every transaction was checked onchain with `scripts/verify-mainnet-run.ts` (status success, `to` = the router above, token out = a verified B20 address, recipient = the signing wallet, received ≥ `amountOutMinimum`, Builder Code `bc_57otucwv` present, approval = sum of swap inputs, allowance back to 0) and recorded from chain data in `src/data/mainnet-runs.json`:
+
+| Step | Amount | Transaction |
+| --- | --- | --- |
+| Approve USDC (exact) | 0.90 USDC | [0x2e16badd…](https://basescan.org/tx/0x2e16badd55d2c50dfa3b20ac7e707809de35ff7d625a3ee9045de475b51ef5d1) |
+| Swap → NVDAc | 0.18 USDC → 0.00136626 | [0xe63c082c…](https://basescan.org/tx/0xe63c082c32fb7b2123b083e208f901e771ce05f5c34eb61fdbf86d3fea939710) |
+| Swap → MSFTc | 0.18 USDC → 0.00038077 | [0xc917371b…](https://basescan.org/tx/0xc917371bf728f00b83185b645ae137c999205696350360304d9146aae2a80e07) |
+| Swap → GOOGLc | 0.18 USDC → 0.00062356 | [0xc13346d4…](https://basescan.org/tx/0xc13346d4130dd68d1a43d2a6fed45faef7d7d5e249d430303b39d5790b2d46b2) |
+| Swap → METAc | 0.18 USDC → 0.00026993 | [0x06ca650e…](https://basescan.org/tx/0x06ca650e687b99cd6d501ca24702a5714c1f4174625cfa907234f94fe5069943) |
+| Swap → SNDKc | 0.18 USDC → 0.00024829 | [0x6a886caa…](https://basescan.org/tx/0x6a886caa434da5e04b27e59e420a5b973524e05607bb91998d643ba75c0a088b) |
+
+The run is shown in the Execution history (landing + Activity) labelled **MAINNET**. In the production build the flag is off; the run was made from a Vercel preview deployment with the flag on.
 
 ## Setup
 
@@ -208,12 +223,11 @@ cd .. && node scripts/write-deployment.mjs 84532
 ## Known limitations
 
 - **On-chain market-hours check is keeper-attested.** `MarketSessionGate` enforces attested sessions and oracle freshness; the NYSE holiday logic itself lives off-chain. A compromised keeper key could attest wrong sessions (the Sepolia contracts hold no funds).
-- **Mainnet path is optional and user-signed**, off by default, capped at $25, unaudited.
+- **Mainnet path is experimental**: user-signed, capped at $25 per execution, unaudited, and off by default in production (`NEXT_PUBLIC_MAINNET_EXECUTION`). One small verified run is documented above.
 - **Chainlink NAV feeds are deviation-triggered** (0.5 % / 24 h heartbeat). A quiet stock can go hours without a new round while the market is open, so freshness is heartbeat-aware (24 h + 30 min grace) plus a "must be from the current session" rule; the quote-vs-reference gap check (1 %) is the primary guard against a wrong price. A stock that has not moved 0.5 % since the open has no round in the current session yet, so its runs wait until the feed's first in-session update.
 - **Execution quotes** come from Aerodrome MetaDEX pools only; if no verified pool exists the price-impact check fails closed.
 - **Sepolia is a paper ledger.** No real swaps happen onchain; fills are recorded at the oracle reference price, and the execution quote only has to pass the in-contract deviation check.
 - **Monthly cadence is a fixed 30 days**, not a calendar month.
-- **Mainnet path not included in this build.** The optional user-signed mainnet swap flow is not implemented; the app never holds funds or keys.
 - **Calendar data** covers 2026–2027; outside those years `isUsMarketOpen` blocks execution.
 - **Simulated schedules** run only while the page is open (localStorage).
 
