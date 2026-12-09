@@ -269,3 +269,12 @@ describe("evaluate (integration of all checks)", () => {
     expect(e.blockingReasons[0]).toMatch(/^US market open — US market closed: Christmas/);
   });
 });
+
+describe("API sync check (nav-cross)", () => {
+  it("passes with the sync-check wording and keeps the same pass/fail threshold", () => {
+    const ok = checkNavCrossCheck("NVDA", 130.88, { price: 130.88, updatedAt: null }, 1);
+    expect(ok.status).toBe("pass");
+    expect(ok.reason).toBe("Coinbase API nav_price matches the Chainlink feed (same source, sync check).");
+    expect(checkNavCrossCheck("NVDA", 100, { price: 101.5, updatedAt: null }, 1).status).toBe("fail");
+  });
+});

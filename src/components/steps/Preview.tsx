@@ -15,7 +15,7 @@ import { DISCLAIMER } from "../Footer";
 
 const CHIP_LABEL: Record<string, string> = {
   "oracle-fresh": "Oracle fresh",
-  "nav-cross": "≈ NAV API",
+  "nav-cross": "API in sync",
   gap: "Gap ≤ limit",
   "open-gap": "Open gap",
   slippage: "Impact",

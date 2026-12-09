@@ -111,7 +111,8 @@ export function checkNavCrossCheck(
       reason: `Chainlink $${oracleAnswer.toFixed(2)} vs API nav_price $${nav.price.toFixed(2)}${when}: ${pct(d)} apart, over the ${pct(maxGapPct, 1)} gap limit.`,
     };
   }
-  return { ...base, status: "pass", reason: `Chainlink and API nav_price agree within ${pct(d, 3)}${when} (limit ${pct(maxGapPct, 1)}).` };
+  // Both values come from the same Chainlink source, so this is a sync check, not an independent price check.
+  return { ...base, status: "pass", reason: "Coinbase API nav_price matches the Chainlink feed (same source, sync check)." };
 }
 
 export function formatAge(ms: number): string {
