@@ -4,12 +4,14 @@ import { SEPOLIA_DEPLOYMENT } from "@/config/deployment";
 import { tokenByAddress } from "@/config/tokens";
 import { basketSchedulerAbi } from "@/lib/contracts/abi";
 import { sepoliaLogsClient } from "@/lib/server/clients";
+import { logWindows } from "@/lib/server/logWindows";
 
 export const maxDuration = 30;
 
 const SKIP_REASONS = ["MarketClosed", "StaleOracle", "OraclePaused", "Deviation", "InvalidOracle", "OffchainCheck", "FrozenOracle", "CorporateAction"];
 const WINDOW = 9_999n;
-const MAX_WINDOWS = 60n; // ~ 33 hours of Base Sepolia blocks
+const MAX_WINDOWS = 400; // 4M blocks, ~92 days of Base Sepolia (2 s blocks); the deploy block usually ends the scan first
+const PARALLEL = 8;
 
 let memo: { at: number; body: unknown } | null = null;
 
@@ -24,11 +26,12 @@ export async function GET() {
     const head = await client.getBlockNumber();
     const floor = SEPOLIA_DEPLOYMENT.deployBlock;
     const logs = [];
-    for (let w = 0n; w < MAX_WINDOWS; w++) {
-      const toBlock = head - w * (WINDOW + 1n);
-      if (toBlock < floor) break;
-      const fromBlock = toBlock - WINDOW < floor ? floor : toBlock - WINDOW;
-      logs.push(...(await client.getLogs({ address: scheduler, fromBlock, toBlock })));
+    // Newest first, back to the deploy block, a few windows in parallel (each RPC call is capped at 10k blocks).
+    const windows = logWindows(head, floor, WINDOW, MAX_WINDOWS);
+    for (let i = 0; i < windows.length; i += PARALLEL) {
+      const batch = windows.slice(i, i + PARALLEL);
+      const res = await Promise.all(batch.map(([fromBlock, toBlock]) => client.getLogs({ address: scheduler, fromBlock, toBlock })));
+      logs.push(...res.flat());
       if (logs.length >= 200) break;
     }
     const parsed = parseEventLogs({ abi: basketSchedulerAbi, logs });

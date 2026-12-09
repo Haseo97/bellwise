@@ -40,7 +40,8 @@ export function ExecutionHistory({
     data?.events.filter((e) => e.name === "BasketExecuted") ?? [];
   const skipped =
     data?.events.filter((e) => e.name === "ExecutionSkipped") ?? [];
-  const shown = executed.slice(0, compact ? 3 : 10);
+  // The 5 most recent runs, newest first (events are sorted by time, descending).
+  const shown = executed.slice(0, 5);
 
   return (
     <div className="card p-5 sm:p-6">
