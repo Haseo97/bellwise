@@ -77,7 +77,7 @@ export function Landing({ onStart, history }: { onStart: () => void; history?: R
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.97 }}
           onClick={onStart}
-          className="rounded-[var(--radius)] bg-fg px-6 py-4 text-base font-medium text-bg"
+          className="min-h-11 shrink-0 whitespace-nowrap rounded-[var(--radius)] bg-fg px-6 py-4 text-base font-medium text-bg sm:px-5 lg:px-6"
         >
           Build a basket →
         </m.button>

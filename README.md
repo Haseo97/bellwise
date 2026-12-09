@@ -266,7 +266,7 @@ MIT
 
 ## Changes after submission
 
-Bug fixes only, made on 9 Dec 2026 (UTC) after the version tagged [`submission-v1`](https://github.com/Haseo97/bellwise/releases/tag/submission-v1) (`ee2df9c`). No contract was redeployed.
+Bug fixes only, made on 9–10 Dec 2026 (UTC) after the version tagged [`submission-v1`](https://github.com/Haseo97/bellwise/releases/tag/submission-v1) (`ee2df9c`), plus responsive CSS fixes. No contract was redeployed.
 
 - [`908eb67`](https://github.com/Haseo97/bellwise/commit/908eb67) Dust-only baskets (every leg below the minimum order, invested $0) now show **Nothing to buy** instead of "Blocked by 0 checks"; Buy now, Schedule and mainnet execute are disabled with the reason, and the simulated scheduler and keeper skip such runs with reason `NothingToBuy`.
 - [`f840629`](https://github.com/Haseo97/bellwise/commit/f840629) Every leg is formatted the same way everywhere (`NVDA 0.687654 · fill $131.60 · oracle $130.88 (+0.55%)`), from event data only; Execution history no longer showed the oracle price as the fill.

@@ -427,7 +427,7 @@ function Flow() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="card fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 px-4 py-3 text-sm"
+            className="surface-solid fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 px-4 py-3 text-sm"
             role="status"
           >
             {toast}

@@ -51,7 +51,7 @@ function Inner({ startOpen }: { startOpen: boolean }) {
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            className="card absolute right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2.5rem))] !bg-[var(--popover)] p-4 text-sm"
+            className="surface-solid absolute right-0 z-50 mt-2 w-[min(20rem,calc(100vw-16px))] max-w-[calc(100vw-16px)] p-4 text-sm max-[479px]:fixed max-[479px]:inset-x-2 max-[479px]:top-auto max-[479px]:bottom-2 max-[479px]:mt-0 max-[479px]:max-h-[85vh] max-[479px]:w-auto max-[479px]:overflow-y-auto"
           >
             {conn.isConnected ? (
               <div className="space-y-3">

@@ -84,7 +84,8 @@ export function GateStatus() {
               <span className="text-muted">No session attested for the current UTC day (weekend, holiday or outside hours).</span>
             )}
           </p>
-          <div className="mt-4 overflow-x-auto">
+          <div className="scroll-x-fade mt-4">
+            <div className="scroll-x">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-muted">
@@ -127,6 +128,7 @@ export function GateStatus() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </>
       )}

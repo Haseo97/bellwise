@@ -30,7 +30,7 @@
   --display-tracking: -0.02em;
   --display-case: none;
   --glow: rgba(91, 91, 246, 0.45);
-  --popover: rgba(255, 255, 255, 0.96);
+  --popover: rgb(255, 255, 255);
   --orb-1: rgba(185, 196, 255, 0.75);
   --orb-2: rgba(255, 209, 236, 0.7);
   --orb-3: rgba(197, 243, 228, 0.75);
@@ -55,7 +55,7 @@
   --pending: #7d86a6;
   --shadow: 0 14px 44px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --glow: rgba(143, 143, 255, 0.5);
-  --popover: rgba(20, 24, 44, 0.97);
+  --popover: rgb(22, 27, 48);
   --orb-1: rgba(91, 91, 246, 0.32);
   --orb-2: rgba(214, 69, 160, 0.2);
   --orb-3: rgba(20, 147, 120, 0.22);
@@ -120,6 +120,56 @@ body {
 .card {
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* Opaque surface for overlays (wallet popover, toasts): readable over any card in both modes. */
+.surface-solid {
+  background: var(--popover);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 50px -16px rgba(15, 20, 50, 0.45), 0 2px 8px -2px rgba(15, 20, 50, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+:root[data-mode="dark"] .surface-solid {
+  box-shadow: 0 18px 50px -14px rgba(0, 0, 0, 0.85), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+}
+
+/* Horizontally scrollable table with a right-edge fade that shows only while more content is scrollable
+   (scroll-driven animation; without support, or when nothing overflows, no fade is drawn). */
+.scroll-x-fade {
+  position: relative;
+  timeline-scope: --scroll-x;
+}
+.scroll-x-fade > .scroll-x {
+  overflow-x: auto;
+  scroll-timeline: --scroll-x x;
+}
+.scroll-x-fade::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--popover));
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-x-fade::after {
+    animation: scroll-x-fade linear both;
+    animation-timeline: --scroll-x;
+  }
+}
+@keyframes scroll-x-fade {
+  0%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* Glass Desk backdrop: soft, pre-blurred radial gradients. Static on purpose: animated or
