@@ -36,3 +36,5 @@ Additional engineering requirements
 | Mainnet run is real and verified | ✅ | One user-signed $1 run on 2026-12-08 (approve + 5 swaps); every tx checked onchain by `scripts/verify-mainnet-run.ts` (status, router, B20 token out, recipient = signer, received ≥ min, Builder Code, exact approval, allowance back to 0) and recorded from chain data (`src/data/mainnet-runs.json`). README lists the Basescan links. The agent never held a key or sent a transaction. |
 | MarketSessionGate powers disclosed | ✅ | README "MarketSessionGate" + `/gate` page: attester can attest/revoke sessions and corporate actions; owner (two-step) manages attesters, feed mappings, margins/grace within caps; calendar is keeper-attested, not trustless. |
 | `npm test` and `forge test` green | ✅ | Vitest 131/131; Foundry 78/78 in 3 suites (100% line/branch coverage on all four contracts). |
+
+Changelog: 9 Dec 2026 (UTC), bug fixes after submission (see README "Changes after submission"); compliance items unchanged; Vitest 150/150, Foundry 78/78.

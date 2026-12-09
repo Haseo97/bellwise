@@ -29,7 +29,7 @@ Built for the Base “Stocksmaxxing” Builder Quest, track **Programmable Stock
 | --- | --- |
 | Market open | 09:30–16:00 America/New_York, Mon–Fri, NYSE holidays + 13:00 early closes for 2026–2027, no execution in the first/last 5 min |
 | Oracle fresh | Heartbeat-aware: feed and token not paused, `now − updatedAt ≤ heartbeat (24 h) + grace (30 min)`, and the round is from the current session (at/after the latest 09:30 ET open, never a value frozen since the previous session) |
-| Oracle vs NAV API | Chainlink value and the Coinbase API `nav_price` agree within the gap limit (fails closed if the API value is missing) |
+| API in sync | Chainlink value and the Coinbase API `nav_price` agree within the gap limit (same source, so a sync check; fails closed if the API value is missing) |
 | Gap | \|execution quote − reference\| / reference ≤ 1.0% |
 | Open gap | if today's first reference print vs prior close > 3%, hold until 30 min after the open |
 | Stress | −5 / −10 / −20 % uniform and −30 % on the largest weight; cash must stay ≥ 5 % of value |
@@ -263,3 +263,14 @@ No logos or third-party imagery are used; tickers are shown as text monograms. C
 ## License
 
 MIT
+
+## Changes after submission
+
+Bug fixes only, made on 9 Dec 2026 (UTC) after the version tagged [`submission-v1`](https://github.com/Haseo97/bellwise/releases/tag/submission-v1) (`ee2df9c`). No contract was redeployed.
+
+- [`908eb67`](https://github.com/Haseo97/bellwise/commit/908eb67) Dust-only baskets (every leg below the minimum order, invested $0) now show **Nothing to buy** instead of "Blocked by 0 checks"; Buy now, Schedule and mainnet execute are disabled with the reason, and the simulated scheduler and keeper skip such runs with reason `NothingToBuy`.
+- [`f840629`](https://github.com/Haseo97/bellwise/commit/f840629) Every leg is formatted the same way everywhere (`NVDA 0.687654 · fill $131.60 · oracle $130.88 (+0.55%)`), from event data only; Execution history no longer showed the oracle price as the fill.
+- [`a5adc36`](https://github.com/Haseo97/bellwise/commit/a5adc36) Mainnet path (flag still off in production): `amountOutMin` always comes from the fresh quote minus the slippage tolerance; the re-quote no longer keeps an older, higher minimum, and a leg whose fresh quote breaks the gap or tolerance is skipped with a reason. No transaction was sent.
+- [`9807fd9`](https://github.com/Haseo97/bellwise/commit/9807fd9) Execution history lists the 5 most recent Sepolia runs (the log scan now reaches back to the deploy block).
+- [`a1c216d`](https://github.com/Haseo97/bellwise/commit/a1c216d) Step changes exit in 120 ms and never fade to an empty frame; reduced motion switches instantly.
+- [`35b4372`](https://github.com/Haseo97/bellwise/commit/35b4372) The NAV chip is renamed **API in sync**: the Coinbase API `nav_price` and the Chainlink feed share a source, so it is a sync check (pass/fail unchanged).
