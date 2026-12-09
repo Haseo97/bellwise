@@ -66,6 +66,7 @@ function Inner({ evaluation, themeName, dataAt, settings, replay, onReceipt }: P
     chainId: conn.chainId,
     canExecute: !!evaluation?.canExecute,
     blockingReasons: evaluation?.blockingReasons ?? [],
+    nothingToBuy: evaluation?.nothingToBuy ?? null,
     replay,
     eligibilityConfirmed: eligible,
     amountUsd: amount,

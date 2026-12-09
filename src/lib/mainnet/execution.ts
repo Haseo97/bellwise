@@ -48,6 +48,8 @@ export interface PathInput {
   /** Evaluation of the live (not replay) basket. */
   canExecute: boolean;
   blockingReasons: string[];
+  /** Set when the basket has no investable legs (Evaluation.nothingToBuy). */
+  nothingToBuy?: string | null;
   replay: boolean;
   eligibilityConfirmed: boolean;
   amountUsd: number;
@@ -72,7 +74,8 @@ export function mainnetPathState(i: PathInput): PathState {
   if (!i.replay && (i.dataAgeSec == null || i.dataAgeSec > MAINNET_MAX_DATA_AGE_SEC)) {
     reasons.push(`Live data is older than ${MAINNET_MAX_DATA_AGE_SEC} s; waiting for a fresh refresh.`);
   }
-  if (!i.canExecute) reasons.push(...(i.blockingReasons.length ? i.blockingReasons : ["Pre-trade checks have not passed."]));
+  if (i.nothingToBuy) reasons.push(`Nothing to buy: ${i.nothingToBuy}`);
+  else if (!i.canExecute) reasons.push(...(i.blockingReasons.length ? i.blockingReasons : ["Pre-trade checks have not passed."]));
   if (!(i.amountUsd > 0)) reasons.push("Enter an amount.");
   else if (i.amountUsd > MAINNET_MAX_USD) reasons.push(`Amount is above the $${MAINNET_MAX_USD} cap per mainnet execution.`);
   if (!i.eligibilityConfirmed) reasons.push("Confirm eligibility (not a U.S. person; tokenized stocks available in your jurisdiction).");

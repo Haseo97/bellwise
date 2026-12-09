@@ -2,7 +2,7 @@
  * Glue: snapshot + rules + settings -> basket + every pre-trade check.
  * Pure (no I/O). Used by the preview UI and by the keeper.
  */
-import { generateBasket, type Basket, type BasketRules } from "./basket/generate";
+import { generateBasket, nothingToBuyReason, type Basket, type BasketRules } from "./basket/generate";
 import {
   allPass,
   checkGap,
@@ -39,7 +39,9 @@ export interface Evaluation {
   basketChecks: CheckResult[];
   tokens: TokenEvaluation[];
   stress: StressScenario[];
-  /** True only if every check (basket + every included token) passes. */
+  /** Set when the basket has no investable legs (invested = 0): why nothing would be bought. */
+  nothingToBuy: string | null;
+  /** True only if there is something to buy and every check (basket + every included token) passes. */
   canExecute: boolean;
   blockingReasons: string[];
 }
@@ -113,7 +115,8 @@ export function evaluate(tokens: TokenSnapshot[], rules: BasketRules, s: CheckSe
   const all = [...basketChecks, ...included.flatMap((e) => e.checks)];
   // "pending" checks (e.g. open gap before the session) only occur while the market check already fails.
   const blocking = all.filter((c) => c.status === "fail");
-  const canExecute = basket.legs.length > 0 && allPass(all);
+  const nothingToBuy = nothingToBuyReason(basket, rules.minOrderUsd);
+  const canExecute = !nothingToBuy && basket.legs.length > 0 && allPass(all);
   return {
     now: now.getTime(),
     market,
@@ -122,6 +125,7 @@ export function evaluate(tokens: TokenSnapshot[], rules: BasketRules, s: CheckSe
     basketChecks,
     tokens: tokenEvals,
     stress: scenarios,
+    nothingToBuy,
     canExecute,
     blockingReasons: blocking.map((c) => (c.ticker ? `${c.ticker}: ${c.label} — ${c.reason}` : `${c.label} — ${c.reason}`)),
   };

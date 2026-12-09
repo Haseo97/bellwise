@@ -192,3 +192,18 @@ function round2(x: number) {
 function fmtPct(x: number) {
   return `${Math.round(x * 100) / 100}%`;
 }
+
+/** Reason code logged when a run is skipped because nothing can be bought (frontend/keeper only). */
+export const NOTHING_TO_BUY = "NothingToBuy";
+
+/**
+ * Null when the basket buys something. Otherwise the user-facing reason why every dollar stays in cash
+ * (all legs below the minimum order, or no eligible leg at all).
+ */
+export function nothingToBuyReason(basket: Pick<Basket, "investedUsd" | "notes">, minOrderUsd: number): string | null {
+  if (basket.investedUsd > 0) return null;
+  if (basket.notes.some((n) => n.kind === "dust")) {
+    return `All legs are below the $${minOrderUsd} minimum order. Lower the minimum order or raise the amount.`;
+  }
+  return "No leg can be bought with these rules; the whole amount stays in cash.";
+}

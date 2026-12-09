@@ -1,7 +1,7 @@
 "use client";
 
 import type { Evaluation } from "@/lib/evaluate";
-import type { BasketRules } from "@/lib/basket/generate";
+import { NOTHING_TO_BUY, type BasketRules } from "@/lib/basket/generate";
 
 export type Cadence = "daily" | "weekly" | "monthly";
 
@@ -88,6 +88,7 @@ export function uid() {
 /** Build a SIMULATED receipt from an evaluation. Writes nothing onchain. */
 export function receiptFrom(e: Evaluation, themeName: string, rules: BasketRules, scheduleId?: string, replayOf?: number): Receipt {
   const executed = e.canExecute;
+  const reasons = e.nothingToBuy ? [`${NOTHING_TO_BUY}: ${e.nothingToBuy}`] : e.blockingReasons;
   return {
     id: uid(),
     kind: "SIMULATED",
@@ -95,7 +96,7 @@ export function receiptFrom(e: Evaluation, themeName: string, rules: BasketRules
     themeName,
     at: e.now,
     status: executed ? "executed" : "skipped",
-    reasons: executed ? [] : e.blockingReasons,
+    reasons: executed ? [] : reasons,
     legs: e.basket.legs.map((l) => {
       const te = e.tokens.find((t) => t.token.address === l.address);
       return { ticker: l.ticker, usd: l.usd, tokens: l.tokens, price: l.priceUsd, reference: te?.reference ?? null, deviationPct: te?.deviationPct ?? null };

@@ -11,6 +11,7 @@ import { SEPOLIA_DEPLOYMENT } from "@/config/deployment";
 import { tokenByAddress, tokenByTicker } from "@/config/tokens";
 import { basketSchedulerAbi, marketSessionGateAbi, mockNavFeedAbi } from "@/lib/contracts/abi";
 import { aggregatorAbi, b20Abi, oracleRegistryAbi, ORACLE_REGISTRY } from "@/lib/abis";
+import { NOTHING_TO_BUY } from "@/lib/basket/generate";
 import { evaluate } from "@/lib/evaluate";
 import { gateSessionAttestations, getExecutionWindow } from "@/lib/market/session";
 import { DATA_SUFFIX } from "@/lib/builderCode";
@@ -196,6 +197,15 @@ export async function runKeeper(now = new Date()): Promise<KeeperAction[]> {
         settings,
         now,
       );
+      // Nothing investable (e.g. every leg rounds to zero): never send an empty execute(); log the skip.
+      if (ev.nothingToBuy) {
+        const why = `${NOTHING_TO_BUY}: ${ev.nothingToBuy}`;
+        if (canReport && txBudget-- > 0) {
+          const tx = await send({ address: scheduler, abi: basketSchedulerAbi, functionName: "reportSkip", args: [BigInt(id), `Off-chain check: ${why}`] } as never);
+          actions.push({ kind: "skip", detail: `#${id} ${why}`, tx });
+        } else actions.push({ kind: "noop", detail: `#${id} ${why} (skip already reported)` });
+        continue;
+      }
       // Token-level exclusions (pause / corporate action) cannot change onchain weights: skip the whole run.
       const excluded = ev.tokens.filter((t) => t.excludedReason);
       const reasons = [...excluded.map((t) => `${t.token.ticker}: ${t.excludedReason}`), ...ev.blockingReasons];

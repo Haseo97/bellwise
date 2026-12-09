@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { MainnetOffCard } from "./MainnetOffCard";
 import type { Evaluation, TokenEvaluation } from "@/lib/evaluate";
 import { formatAge } from "@/lib/checks";
+import { previewStatus } from "@/lib/previewStatus";
 import { CheckChip } from "../CheckChip";
 import { Monogram } from "../Monogram";
 import { NumberTicker } from "../NumberTicker";
@@ -151,7 +152,8 @@ export function Preview({
   }
 
   const e = evaluation;
-  const ready = e.canExecute;
+  const status = previewStatus(e, loading, !!replay);
+  const blockedWhy = status.actionsDisabledReason;
   const ny = (d: Date | null) => (d ? DateTime.fromJSDate(d, { zone: "America/New_York" }).toFormat("ccc d LLL, HH:mm 'ET'") : "—");
   const replayAt = replay ? DateTime.fromMillis(replay.capturedAt, { zone: "America/New_York" }).toFormat("ccc d LLL yyyy, HH:mm 'ET'") : "";
 
@@ -192,16 +194,20 @@ export function Preview({
           </div>
           <AnimatePresence mode="wait">
             <m.div
-              key={loading ? "l" : ready ? "ok" : "no"}
+              key={status.badge}
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className={`rounded-[var(--radius)] px-4 py-2 text-sm font-medium ${loading ? "bg-bg-2 text-muted" : ready ? "bg-good-soft text-good" : "bg-bad-soft text-bad"}`}
+              role="status"
+              className={`rounded-[var(--radius)] px-4 py-2 text-sm font-medium ${
+                status.tone === "loading" ? "bg-bg-2 text-muted" : status.tone === "good" ? "bg-good-soft text-good" : status.tone === "neutral" ? "bg-accent-soft text-fg" : "bg-bad-soft text-bad"
+              }`}
             >
-              {loading ? "Checking…" : ready ? (replay ? "All checks passed at capture time (replay)" : "All checks pass — executable now") : `Blocked by ${e.blockingReasons.length} check${e.blockingReasons.length === 1 ? "" : "s"}`}
+              {status.badge}
             </m.div>
           </AnimatePresence>
         </div>
+        {status.detail && <p className="mt-3 rounded-[var(--radius)] bg-accent-soft px-3 py-2 text-sm">{status.detail}</p>}
 
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
           <div>
@@ -310,13 +316,32 @@ export function Preview({
       <div className="card p-5 sm:p-6">
         <p className="text-sm text-muted">{DISCLAIMER}</p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <m.button whileTap={{ scale: 0.97 }} onClick={onBuy} disabled={loading} className="rounded-[var(--radius)] bg-fg px-5 py-3.5 font-medium text-bg disabled:opacity-50">
+          <m.button
+            whileTap={blockedWhy ? undefined : { scale: 0.97 }}
+            onClick={onBuy}
+            disabled={loading || !!blockedWhy}
+            title={blockedWhy ?? undefined}
+            aria-describedby={blockedWhy ? "actions-blocked" : undefined}
+            className="rounded-[var(--radius)] bg-fg px-5 py-3.5 font-medium text-bg disabled:opacity-50"
+          >
             {replay ? "Log replay receipt (simulated)" : "Buy now (simulate)"}
           </m.button>
-          <m.button whileTap={{ scale: 0.97 }} onClick={onSchedule} className="rounded-[var(--radius)] border border-fg px-5 py-3.5 font-medium">
+          <m.button
+            whileTap={blockedWhy ? undefined : { scale: 0.97 }}
+            onClick={onSchedule}
+            disabled={!!blockedWhy}
+            title={blockedWhy ?? undefined}
+            aria-describedby={blockedWhy ? "actions-blocked" : undefined}
+            className="rounded-[var(--radius)] border border-fg px-5 py-3.5 font-medium disabled:opacity-50"
+          >
             Schedule recurring buys →
           </m.button>
         </div>
+        {blockedWhy && (
+          <p id="actions-blocked" className="mt-3 text-sm text-muted">
+            Nothing to buy: {blockedWhy}
+          </p>
+        )}
         <p className="mt-3 text-xs text-muted">Simulation uses real reference prices and real quotes, writes nothing onchain, and is labelled SIMULATED.</p>
       </div>
 

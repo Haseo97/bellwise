@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import type { BasketTheme } from "@/config/themes";
 import { tokenByAddress } from "@/config/tokens";
 import type { CheckSettings } from "@/config/defaults";
-import { generateBasket, type BasketRules } from "@/lib/basket/generate";
+import { generateBasket, nothingToBuyReason, type BasketRules } from "@/lib/basket/generate";
 import type { Snapshot } from "@/lib/types";
 import { Monogram } from "../Monogram";
 import { NumberTicker } from "../NumberTicker";
@@ -83,6 +83,8 @@ export function Rules({
     });
     return generateBasket(tokens, rules);
   }, [theme, rules, snapshot]);
+
+  const nothingToBuy = nothingToBuyReason(basket, rules.minOrderUsd);
 
   const rows = [
     ...theme.tokenAddresses.map((a) => {
@@ -211,6 +213,11 @@ export function Rules({
             </m.li>
           ))}
         </ul>
+        {nothingToBuy && (
+          <p role="status" className="mt-4 rounded-[var(--radius)] border border-accent bg-accent-soft px-3 py-2 text-sm">
+            <strong className="font-medium">Nothing to buy.</strong> {nothingToBuy}
+          </p>
+        )}
         <AnimatePresence>
           {basket.notes
             .filter((n) => n.kind === "cap-remainder" || n.kind === "dust")
