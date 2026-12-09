@@ -132,7 +132,8 @@ export function Activity({
                       <li key={l.token}>
                         {/* exactInput swap: a confirmed leg paid exactly usdcIn */}
                         {formatLeg(mainnetLegFigures({ ticker: l.ticker, received: l.received, usdcPaid: l.status === "confirmed" ? l.usdcIn : null }))} · $
-                        {(Number(l.usdcIn) / 1e6).toFixed(2)} USDC · min {(Number(l.minOut) / 1e8).toFixed(6)} · {l.status}{" "}
+                        {(Number(l.usdcIn) / 1e6).toFixed(2)} USDC · min {(Number(l.minOut) / 1e8).toFixed(6)} · {l.status}
+                        {l.reason ? ` (${l.reason})` : ""}{" "}
                         {l.tx && (
                           <a className="underline" href={`https://basescan.org/tx/${l.tx}`} target="_blank" rel="noreferrer">
                             {l.tx.slice(0, 10)}… ↗

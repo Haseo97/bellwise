@@ -137,6 +137,46 @@ export function minOut(quotedOut: bigint, maxSlippagePct: number): bigint {
   return (quotedOut * (10_000n - bps)) / 10_000n;
 }
 
+/**
+ * amountOutMinimum for one leg: quotedOut x (1 - tolerance), integer math, rounded down.
+ * Never 0 and never above the quote; throws instead (the leg must not be sent).
+ */
+export function legMinOut(quotedOut: bigint, tolerancePct: number): bigint {
+  if (quotedOut <= 0n) throw new Error("No quote for this leg");
+  if (!(tolerancePct > 0)) throw new Error("Slippage tolerance must be above 0%");
+  const m = minOut(quotedOut, tolerancePct);
+  if (m <= 0n) throw new Error("Quote too small: minimum received would be 0");
+  return m > quotedOut ? quotedOut : m;
+}
+
+/** "Minimum received: 0.001234 SNDKc ≈ 0.009872 shares (slippage tolerance 0.5%)" (shares = tokens x multiplier). */
+export function minReceivedLabel(p: { minOut: bigint; decimals: number; multiplier: number; symbol: string; tolerancePct: number }): string {
+  const tokens = Number(p.minOut) / 10 ** p.decimals;
+  const shares = p.multiplier !== 1 ? ` ≈ ${(tokens * p.multiplier).toFixed(6)} shares` : "";
+  return `Minimum received: ${tokens.toFixed(6)} ${p.symbol}${shares} (slippage tolerance ${p.tolerancePct}%)`;
+}
+
+export type RequoteResult = { ok: true; amountOutMin: bigint } | { ok: false; reason: string };
+
+/**
+ * Right before signing a leg: the fresh quote must still be within the gap limit of the reference and must not have
+ * fallen more than the tolerance below the quote shown at confirmation. Otherwise the leg is aborted with a reason.
+ * amountOutMin always comes from the fresh quote, so it can never sit above the price actually on offer.
+ */
+export function requoteLeg(p: { ticker: string; shownQuote: bigint; freshQuote: bigint; referenceOut: bigint; maxGapPct: number; tolerancePct: number }): RequoteResult {
+  if (!quoteWithinGap(p.freshQuote, p.referenceOut, p.maxGapPct)) {
+    return { ok: false, reason: `${p.ticker}: fresh quote is more than ${p.maxGapPct}% away from the reference price. Leg aborted.` };
+  }
+  if (p.freshQuote < minOut(p.shownQuote, p.tolerancePct)) {
+    return { ok: false, reason: `${p.ticker}: quote fell more than ${p.tolerancePct}% since confirmation. Leg aborted.` };
+  }
+  try {
+    return { ok: true, amountOutMin: legMinOut(p.freshQuote, p.tolerancePct) };
+  } catch (e) {
+    return { ok: false, reason: `${p.ticker}: ${(e as Error).message}. Leg aborted.` };
+  }
+}
+
 /** Fresh quote must stay within the gap limit of the reference-implied output, else abort. */
 export function quoteWithinGap(quotedOut: bigint, referenceOut: bigint, maxGapPct: number): boolean {
   if (referenceOut <= 0n || quotedOut <= 0n) return false;

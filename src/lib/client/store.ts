@@ -29,7 +29,9 @@ export interface MainnetLeg {
   /** Token units actually received (from the swap receipt's Transfer log). */
   received?: string;
   tx?: string;
-  status: "confirmed" | "failed" | "not-sent";
+  status: "confirmed" | "failed" | "not-sent" | "aborted";
+  /** Why the leg was not sent (status "aborted"). */
+  reason?: string;
 }
 
 export interface Receipt {

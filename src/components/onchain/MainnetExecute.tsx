@@ -23,9 +23,11 @@ import {
   erc20Abi,
   formatUsdc,
   mainnetPathState,
-  minOut,
+  legMinOut,
+  minReceivedLabel,
   planExecution,
   quoteWithinGap,
+  requoteLeg,
   type LegInput,
 } from "@/lib/mainnet/execution";
 import { Web3Provider, wagmiConfig } from "./Web3Provider";
@@ -120,10 +122,15 @@ function Inner({ evaluation, themeName, dataAt, settings, replay, onReceipt }: P
         if (!quoteWithinGap(quotedOut, leg.referenceOut, settings.maxGapPct)) {
           throw new Error(`${leg.ticker}: fresh quote is more than ${settings.maxGapPct}% away from the reference price. Aborted before any transaction.`);
         }
-        const amountOutMin = minOut(quotedOut, settings.maxSlippagePct);
-        prepared.push({ leg, pool, tickSpacing: Number(tickSpacing), quotedOut, amountOutMin });
+        // amountOutMin = quote x (1 - tolerance); tolerance = the user's max price-impact setting.
+        const amountOutMin = legMinOut(quotedOut, settings.maxSlippagePct);
+        const symbol = evaluation.tokens.find((t) => t.token.address === leg.token)?.token.symbol ?? leg.ticker;
+        prepared.push({ leg, pool, tickSpacing: Number(tickSpacing), quotedOut, amountOutMin, symbol });
         legsOut.push({ ticker: leg.ticker, token: leg.token, usdcIn: leg.amountIn.toString(), minOut: amountOutMin.toString(), quotedOut: quotedOut.toString(), status: "not-sent" });
-        say(`${leg.ticker}: ${formatUsdc(leg.amountIn)} → min ${(Number(amountOutMin) / 10 ** leg.decimals).toFixed(6)} tokens (quote ${(Number(quotedOut) / 10 ** leg.decimals).toFixed(6)}, max impact ${settings.maxSlippagePct}%)`);
+        say(
+          `${leg.ticker}: ${formatUsdc(leg.amountIn)} USDC, quote ${(Number(quotedOut) / 10 ** leg.decimals).toFixed(6)} ${symbol}. ` +
+            minReceivedLabel({ minOut: amountOutMin, decimals: leg.decimals, multiplier: leg.multiplier, symbol, tolerancePct: settings.maxSlippagePct }),
+        );
       }
 
       // 3. Exact USDC approval (never unlimited), then one swap per leg. The user signs each in their wallet.
@@ -140,13 +147,23 @@ function Inner({ evaluation, themeName, dataAt, settings, replay, onReceipt }: P
 
       for (let i = 0; i < prepared.length; i++) {
         const p = prepared[i];
-        // Re-quote right before signing (approval may have taken a while): re-check the gap, then set amountOutMin
-        // from the fresh quote, never looser than the one shown above.
+        // Re-quote right before signing (approval may have taken a while). amountOutMin comes from the fresh quote;
+        // if the fresh quote breaks the gap limit or fell more than the tolerance since confirmation, skip this leg.
         const q = await freshQuote(p.pool, p.leg.amountIn);
-        if (!quoteWithinGap(q, p.leg.referenceOut, settings.maxGapPct)) {
-          throw new Error(`${p.leg.ticker}: quote moved more than ${settings.maxGapPct}% away from the reference. Stopped before this swap.`);
+        const rq = requoteLeg({
+          ticker: p.leg.ticker,
+          shownQuote: p.quotedOut,
+          freshQuote: q,
+          referenceOut: p.leg.referenceOut,
+          maxGapPct: settings.maxGapPct,
+          tolerancePct: settings.maxSlippagePct,
+        });
+        if (!rq.ok) {
+          legsOut[i] = { ...legsOut[i], quotedOut: q.toString(), status: "aborted", reason: rq.reason };
+          say(rq.reason, undefined, true);
+          continue;
         }
-        const amountOutMin = minOut(q, settings.maxSlippagePct) > p.amountOutMin ? minOut(q, settings.maxSlippagePct) : p.amountOutMin;
+        const amountOutMin = rq.amountOutMin;
         legsOut[i] = { ...legsOut[i], minOut: amountOutMin.toString(), quotedOut: q.toString() };
         const tx = buildSwap(
           { token: p.leg.token, tickSpacing: p.tickSpacing, amountIn: p.leg.amountIn, amountOutMin, recipient: account, deadline: BigInt(Math.floor(Date.now() / 1000) + 600) },

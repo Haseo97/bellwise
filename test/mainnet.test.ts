@@ -10,8 +10,11 @@ import {
   erc20Abi,
   mainnetExecutionEnabled,
   mainnetPathState,
+  legMinOut,
   minOut,
+  minReceivedLabel,
   planExecution,
+  requoteLeg,
   quoteWithinGap,
   swapRouterAbi,
   type PathInput,
@@ -134,5 +137,63 @@ describe("swap gas limit", () => {
     expect(swapGasLimit(503_868n)).toBe(755_802n);
     expect(swapGasLimit(300_000n)).toBe(600_000n);
     expect(swapGasLimit(503_868n) > 504_687n).toBe(true);
+  });
+});
+
+describe("slippage tolerance on mainnet legs", () => {
+  // $1.80 USDC (6 decimals) into a B20 token (8 decimals); NVDA at ~$131.60 quotes ~0.01367781 tokens.
+  const usdcIn = 1_800_000n;
+  const quoteNvda = 1_367_781n;
+
+  it("amountOutMin = quote x (1 - tolerance), rounded down, at 0.5% and 1%", () => {
+    expect(legMinOut(quoteNvda, 0.5)).toBe((quoteNvda * 9950n) / 10000n); // 1_360_942.095 -> 1_360_942
+    expect(legMinOut(quoteNvda, 0.5)).toBe(1_360_942n);
+    expect(legMinOut(quoteNvda, 1)).toBe(1_354_103n); // 1_354_103.19 -> floor
+    expect(legMinOut(quoteNvda, 0.5) < quoteNvda).toBe(true);
+    void usdcIn;
+  });
+
+  it("works the same for 18-decimal tokens (integer math, no float rounding)", () => {
+    const q18 = 13_677_810_000_000_001n; // 0.013677810000000001 tokens
+    expect(legMinOut(q18, 0.5)).toBe((q18 * 9950n) / 10000n);
+    expect(legMinOut(q18, 0.5) % 1n).toBe(0n);
+  });
+
+  it("never 0 and never above the quote", () => {
+    expect(() => legMinOut(0n, 0.5)).toThrow(/No quote/);
+    expect(() => legMinOut(1n, 0.5)).toThrow(/would be 0/);
+    expect(() => legMinOut(quoteNvda, 0)).toThrow(/above 0%/);
+    for (const tol of [0.05, 0.5, 1, 3]) expect(legMinOut(quoteNvda, tol) <= quoteNvda).toBe(true);
+  });
+
+  it("shows minimum received per leg, with shares for the SNDK x8 multiplier", () => {
+    // SNDK: 1 token = 8 shares. 0.00184 token quote at 0.5% -> min 183080 units (8 decimals).
+    const m = legMinOut(184_000n, 0.5);
+    expect(m).toBe(183_080n);
+    expect(minReceivedLabel({ minOut: m, decimals: 8, multiplier: 8, symbol: "SNDKc", tolerancePct: 0.5 })).toBe(
+      "Minimum received: 0.001831 SNDKc ≈ 0.014646 shares (slippage tolerance 0.5%)",
+    );
+    expect(minReceivedLabel({ minOut: 1_354_103n, decimals: 8, multiplier: 1, symbol: "NVDAc", tolerancePct: 1 })).toBe(
+      "Minimum received: 0.013541 NVDAc (slippage tolerance 1%)",
+    );
+  });
+
+  it("re-quote: min comes from the fresh quote, never from the older (higher) one", () => {
+    // Price moved 0.3% against us after confirmation: still within tolerance, min must sit below the fresh quote.
+    const fresh = (quoteNvda * 9970n) / 10000n;
+    const r = requoteLeg({ ticker: "NVDA", shownQuote: quoteNvda, freshQuote: fresh, referenceOut: quoteNvda, maxGapPct: 1, tolerancePct: 0.5 });
+    expect(r).toEqual({ ok: true, amountOutMin: legMinOut(fresh, 0.5) });
+    if (r.ok) expect(r.amountOutMin < fresh).toBe(true);
+  });
+
+  it("re-quote aborts the leg with a reason when the quote fell beyond tolerance or the gap", () => {
+    const fell = (quoteNvda * 9940n) / 10000n; // -0.6% vs 0.5% tolerance
+    expect(requoteLeg({ ticker: "NVDA", shownQuote: quoteNvda, freshQuote: fell, referenceOut: quoteNvda, maxGapPct: 1, tolerancePct: 0.5 })).toEqual({
+      ok: false,
+      reason: "NVDA: quote fell more than 0.5% since confirmation. Leg aborted.",
+    });
+    const gap = requoteLeg({ ticker: "NVDA", shownQuote: quoteNvda, freshQuote: quoteNvda, referenceOut: (quoteNvda * 10200n) / 10000n, maxGapPct: 1, tolerancePct: 0.5 });
+    expect(gap.ok).toBe(false);
+    if (!gap.ok) expect(gap.reason).toMatch(/more than 1% away from the reference/);
   });
 });
