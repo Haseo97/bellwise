@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, m } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { THEMES, themeById } from "@/config/themes";
@@ -78,8 +78,13 @@ function HeaderWallet() {
   );
 }
 
+/** Step transitions: short exit, and opacity never drops to 0 so there is never an empty frame. */
+const STEP_EXIT_SEC = 0.12;
+const STEP_MIN_OPACITY = 0.35;
+
 function Flow() {
   const spring = useSpring();
+  const reduceMotion = useReducedMotion();
   const [step, setStep] = useState<Step>("landing");
   const [themeId, setThemeId] = useState<string>(THEMES[0].id);
   const [rules, setRules] = useState<BasketRules>({ ...DEFAULT_RULES });
@@ -311,15 +316,18 @@ function Flow() {
       )}
 
       <LayoutGroup>
-        {/* mode="wait": the old step fully exits (fast fade) before the new one enters with a spring, so two
-            steps never overlap. The theme card/header still morphs via the shared layoutId. */}
+        {/* mode="wait": the old step exits (<= 120 ms) before the new one enters with a spring, so two steps never
+            overlap. Opacity never reaches 0 between steps, so no frame is ever empty; reduced motion swaps instantly.
+            The theme card/header still morphs via the shared layoutId. */}
         <AnimatePresence mode="wait" initial={false}>
           <m.main
             key={step}
             variants={{
-              initial: { opacity: 0, y: 16 },
-              enter: { opacity: 1, y: 0, transition: spring },
-              exit: { opacity: 0, y: -8, transition: { duration: 0.15, ease: "easeOut" } },
+              initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: STEP_MIN_OPACITY, y: 12 },
+              enter: { opacity: 1, y: 0, transition: reduceMotion ? { duration: 0 } : spring },
+              exit: reduceMotion
+                ? { opacity: 1, transition: { duration: 0 } }
+                : { opacity: STEP_MIN_OPACITY, y: -6, transition: { duration: STEP_EXIT_SEC, ease: "easeOut" } },
             }}
             initial="initial"
             animate="enter"
