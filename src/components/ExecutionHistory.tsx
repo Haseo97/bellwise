@@ -6,11 +6,13 @@ import { basescanSepolia } from "@/config/deployment";
 import { useOnchainLog } from "@/lib/client/onchainLog";
 import type { Receipt } from "@/lib/client/store";
 import VERIFIED_RUNS from "@/data/mainnet-runs.json";
+import { formatLeg } from "@/lib/formatLeg";
+import { mainnetLegFigures } from "@/lib/mainnet/legFigures";
 
 interface VerifiedRun {
   account: string;
   approve: { tx: string; at: number; amount: string };
-  legs: { ticker?: string; tx: string; usdcIn: string; received: string }[];
+  legs: { ticker?: string; tx: string; usdcIn: string; usdcPaid?: string; received: string }[];
   usdcInTotal: string;
 }
 /** User-signed Base mainnet runs, recorded from chain data by scripts/verify-mainnet-run.ts (never hand-typed). */
@@ -90,12 +92,11 @@ export function ExecutionHistory({
                   </span>
                 </div>
                 <p className="num mt-1 text-xs text-muted">
-                  {r.legs
-                    .map(
-                      (l) =>
-                        `${l.ticker} ${(Number(l.received) / 1e8).toFixed(6)}`,
-                    )
-                    .join(" · ")}
+                  {r.legs.map((l) => (
+                    <span key={l.tx} className="block">
+                      {formatLeg(mainnetLegFigures(l))}
+                    </span>
+                  ))}
                 </p>
                 <p className="num mt-1 flex flex-wrap gap-x-4 text-xs text-muted [&_a]:inline-block [&_a]:py-1">
                   <a
@@ -241,12 +242,11 @@ export function ExecutionHistory({
                 </div>
                 {!compact && fills.length > 0 && (
                   <p className="num mt-1 text-xs text-muted">
-                    {fills
-                      .map(
-                        (f) =>
-                          `${f.ticker} ${f.units?.toFixed(6)} @ $${f.oracle?.toFixed(2)}`,
-                      )
-                      .join(" · ")}
+                    {fills.map((f) => (
+                      <span key={`${f.tx}-${f.ticker}`} className="block">
+                        {formatLeg({ ticker: f.ticker ?? "?", units: f.units, fill: f.quote, oracle: f.oracle })}
+                      </span>
+                    ))}
                   </p>
                 )}
               </m.li>

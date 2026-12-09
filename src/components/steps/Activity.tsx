@@ -6,6 +6,8 @@ import { DateTime } from "luxon";
 import type { LocalSchedule, Receipt } from "@/lib/client/store";
 import { getExecutionWindow, nextEligibleRun } from "@/lib/market/session";
 import { useOnchainLog } from "@/lib/client/onchainLog";
+import { formatLeg } from "@/lib/formatLeg";
+import { mainnetLegFigures } from "@/lib/mainnet/legFigures";
 import { useSpring, useVisualTheme } from "../MotionProvider";
 import { useNow } from "../hooks";
 
@@ -128,8 +130,9 @@ export function Activity({
                     )}
                     {r.mainnet.legs.map((l) => (
                       <li key={l.token}>
-                        {l.ticker}: ${(Number(l.usdcIn) / 1e6).toFixed(2)} USDC →{" "}
-                        {l.received ? `${(Number(l.received) / 1e8).toFixed(6)} tokens received (min ${(Number(l.minOut) / 1e8).toFixed(6)})` : `min ${(Number(l.minOut) / 1e8).toFixed(6)} tokens`} · {l.status}{" "}
+                        {/* exactInput swap: a confirmed leg paid exactly usdcIn */}
+                        {formatLeg(mainnetLegFigures({ ticker: l.ticker, received: l.received, usdcPaid: l.status === "confirmed" ? l.usdcIn : null }))} · $
+                        {(Number(l.usdcIn) / 1e6).toFixed(2)} USDC · min {(Number(l.minOut) / 1e8).toFixed(6)} · {l.status}{" "}
                         {l.tx && (
                           <a className="underline" href={`https://basescan.org/tx/${l.tx}`} target="_blank" rel="noreferrer">
                             {l.tx.slice(0, 10)}… ↗
@@ -149,7 +152,7 @@ export function Activity({
                   <ul className="num mt-2 grid gap-0.5 text-xs text-muted sm:grid-cols-2">
                     {r.legs.map((l) => (
                       <li key={l.ticker}>
-                        {l.ticker}: {l.tokens.toFixed(6)} @ ${l.price.toFixed(2)} (ref ${l.reference?.toFixed(2) ?? "—"}, {l.deviationPct?.toFixed(2) ?? "—"}%)
+                        {formatLeg({ ticker: l.ticker, units: l.tokens, fill: l.price, oracle: l.reference })}
                       </li>
                     ))}
                     <li>USDC cash: ${r.cashUsd.toFixed(2)}</li>

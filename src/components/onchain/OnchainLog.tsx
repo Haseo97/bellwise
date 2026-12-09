@@ -4,6 +4,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useOnchainLog } from "@/lib/client/onchainLog";
 import { DateTime } from "luxon";
 import { basescanSepolia } from "@/config/deployment";
+import { formatLeg } from "@/lib/formatLeg";
 
 export default function OnchainLog() {
   const data = useOnchainLog();
@@ -48,7 +49,7 @@ export default function OnchainLog() {
                     <ul className="num mt-1 text-xs text-muted">
                       {fills.map((f) => (
                         <li key={f.ticker}>
-                          {f.ticker}: {f.units?.toFixed(6)} @ ${f.quote?.toFixed(2)} (oracle ${f.oracle?.toFixed(2)})
+                          {formatLeg({ ticker: f.ticker ?? "?", units: f.units, fill: f.quote, oracle: f.oracle })}
                         </li>
                       ))}
                       <li>
