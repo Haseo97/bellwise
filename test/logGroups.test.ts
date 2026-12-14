@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DateTime } from "luxon";
-import { groupLogRows } from "@/lib/logGroups";
+import { groupLogRows, historicalDetail } from "@/lib/logGroups";
 import { shouldReportClosedSkip } from "@/lib/market/session";
 
 const ev = (name: string, at: number, id = "1") => ({ name, id, at });
@@ -37,5 +37,15 @@ describe("closed-market skip reports", () => {
   });
   it("a new overnight period allows one new report", () => {
     expect(shouldReportClosedSkip(sec(ny("2026-12-11T16:30")), ny("2026-12-14T17:00"))).toBe(true); // after Monday's close
+  });
+});
+
+describe("historical skip detail", () => {
+  it("drops the prefix and the countdown that was only true at report time", () => {
+    expect(
+      historicalDetail("Off-chain check: US market has not opened yet today. Opens 09:30 ET · in 4h 47m. First execution window 09:35 ET."),
+    ).toBe("US market has not opened yet today. Opens 09:30 ET. First execution window 09:35 ET.");
+    expect(historicalDetail("Off-chain check: Market closed. Opens Mon 09:30 ET · in 52m.")).toBe("Market closed. Opens Mon 09:30 ET.");
+    expect(historicalDetail("NothingToBuy: all legs below minimum")).toBe("NothingToBuy: all legs below minimum");
   });
 });

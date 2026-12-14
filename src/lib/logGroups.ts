@@ -31,5 +31,16 @@ export function groupLogRows<E extends LogEventLike>(events: E[]): LogRow<E>[] {
   return rows;
 }
 
+/**
+ * A skip reason as stored onchain, made safe to show later: drops the "Off-chain check:" prefix and the countdown
+ * ("· in 4h 47m") that was only true at report time.
+ */
+export function historicalDetail(detail: string): string {
+  return detail
+    .replace(/^Off-chain check: /, "")
+    .replace(/\s*·\s*in (\d+h)?\s*(\d+m)?(?=[.\s]|$)/g, "")
+    .trim();
+}
+
 /** Rows shown before "Show all". */
 export const LOG_ROWS_COLLAPSED = 10;

@@ -7,6 +7,7 @@ import { useOnchainLog } from "@/lib/client/onchainLog";
 import type { Receipt } from "@/lib/client/store";
 import VERIFIED_RUNS from "@/data/mainnet-runs.json";
 import { formatLeg } from "@/lib/formatLeg";
+import { historicalDetail } from "@/lib/logGroups";
 import { mainnetLegFigures } from "@/lib/mainnet/legFigures";
 
 interface VerifiedRun {
@@ -258,11 +259,8 @@ export function ExecutionHistory({
       {data?.configured && skipped.length > 0 && (
         <p className="mt-3 text-xs text-muted">
           {skipped.length} skipped run{skipped.length === 1 ? "" : "s"} logged
-          onchain (latest {fmt(skipped[0].at)}:{" "}
-          {(skipped[0].detail ?? skipped[0].reason ?? "")
-            .replace(/^Off-chain check: /, "")
-            .slice(0, 180)}
-          ).
+          onchain. Latest skip {fmt(skipped[0].at)}, reason at the time:{" "}
+          {historicalDetail(skipped[0].detail ?? skipped[0].reason ?? "").slice(0, 180)}
         </p>
       )}
     </div>

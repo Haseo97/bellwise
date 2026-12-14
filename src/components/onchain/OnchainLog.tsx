@@ -6,7 +6,7 @@ import { DateTime } from "luxon";
 import { basescanSepolia } from "@/config/deployment";
 import { useState } from "react";
 import { formatLeg } from "@/lib/formatLeg";
-import { LOG_ROWS_COLLAPSED, groupLogRows } from "@/lib/logGroups";
+import { LOG_ROWS_COLLAPSED, groupLogRows, historicalDetail } from "@/lib/logGroups";
 
 const et = (ms: number) => DateTime.fromMillis(ms, { zone: "America/New_York" }).toFormat("d LLL HH:mm 'ET'");
 
@@ -50,7 +50,11 @@ export default function OnchainLog() {
                       {count > 1 ? `${et(firstAt)} → ${et(e.at)}` : et(e.at)}
                     </a>
                   </div>
-                  {e.detail && <p className="mt-1 text-xs text-muted">{e.detail}</p>}
+                  {e.detail && (
+                    <p className="mt-1 text-xs text-muted">
+                      {e.name === "ExecutionSkipped" ? `At the time: ${historicalDetail(e.detail)}` : e.detail}
+                    </p>
+                  )}
                   {e.name === "BasketExecuted" && (
                     <ul className="num mt-1 text-xs text-muted">
                       {fills.map((f) => (
