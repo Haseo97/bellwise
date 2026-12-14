@@ -86,6 +86,16 @@ export function previousSession(now: Date): SessionWindow | null {
 }
 
 /**
+ * While the market is closed, a due schedule's skip is reported onchain once per closed period (overnight, weekend,
+ * holiday): only if nothing was reported since the most recent session close.
+ */
+export function shouldReportClosedSkip(lastSkipReportAtSec: number, now: Date): boolean {
+  const prev = previousSession(now);
+  if (!prev) return true;
+  return lastSkipReportAtSec * 1000 < prev.close.getTime();
+}
+
+/**
  * Is the regular US equity session (NYSE, 09:30–16:00 America/New_York, Mon–Fri,
  * minus holidays, 13:00 close on early-close days) open for execution at `now`?
  * DST-safe: all wall-clock math happens in the IANA zone America/New_York.

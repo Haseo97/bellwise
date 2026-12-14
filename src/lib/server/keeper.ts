@@ -13,7 +13,7 @@ import { basketSchedulerAbi, marketSessionGateAbi, mockNavFeedAbi } from "@/lib/
 import { aggregatorAbi, b20Abi, oracleRegistryAbi, ORACLE_REGISTRY } from "@/lib/abis";
 import { NOTHING_TO_BUY } from "@/lib/basket/generate";
 import { evaluate } from "@/lib/evaluate";
-import { gateSessionAttestations, getExecutionWindow } from "@/lib/market/session";
+import { gateSessionAttestations, getExecutionWindow, shouldReportClosedSkip } from "@/lib/market/session";
 import { DATA_SUFFIX } from "@/lib/builderCode";
 import { baseClient, sepoliaClient } from "./clients";
 import { buildSnapshot } from "./snapshot";
@@ -175,6 +175,11 @@ export async function runKeeper(now = new Date()): Promise<KeeperAction[]> {
       }
 
       if (!market.open) {
+        // One skip per closed period (not every 30 min overnight / over the weekend).
+        if (!shouldReportClosedSkip(Number(s.lastSkipReportAt), now)) {
+          actions.push({ kind: "noop", detail: `#${id} ${market.detail} (skip already reported for this closed period)` });
+          continue;
+        }
         if (canReport && txBudget-- > 0) {
           const why = `${market.detail} ${market.headline}. ${market.subline}.`;
           const tx = await send({ address: scheduler, abi: basketSchedulerAbi, functionName: "reportSkip", args: [BigInt(id), `Off-chain check: ${why}`] } as never);

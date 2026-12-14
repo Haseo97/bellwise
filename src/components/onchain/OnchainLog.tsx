@@ -4,10 +4,17 @@ import { AnimatePresence, m } from "motion/react";
 import { useOnchainLog } from "@/lib/client/onchainLog";
 import { DateTime } from "luxon";
 import { basescanSepolia } from "@/config/deployment";
+import { useState } from "react";
 import { formatLeg } from "@/lib/formatLeg";
+import { LOG_ROWS_COLLAPSED, groupLogRows } from "@/lib/logGroups";
+
+const et = (ms: number) => DateTime.fromMillis(ms, { zone: "America/New_York" }).toFormat("d LLL HH:mm 'ET'");
 
 export default function OnchainLog() {
   const data = useOnchainLog();
+  const [showAll, setShowAll] = useState(false);
+  const rows = data ? groupLogRows(data.events) : [];
+  const visible = showAll ? rows : rows.slice(0, LOG_ROWS_COLLAPSED);
 
   return (
     <div className="card p-5 sm:p-6">
@@ -25,9 +32,8 @@ export default function OnchainLog() {
       {data?.configured && data.events.length === 0 && !data.error && <p className="mt-3 text-sm text-muted">No onchain events yet.</p>}
       <ul className="mt-4 space-y-2 text-sm">
         <AnimatePresence initial={false}>
-          {data?.events
-            .filter((e) => e.name !== "LegFilled")
-            .map((e) => {
+          {data &&
+            visible.map(({ event: e, count, firstAt }) => {
               const fills = data.events.filter((f) => f.name === "LegFilled" && f.tx === e.tx);
               return (
                 <m.li key={`${e.tx}-${e.name}-${e.legIndex ?? ""}`} layout initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="rounded-[var(--radius)] border border-line p-3">
@@ -37,11 +43,11 @@ export default function OnchainLog() {
                         e.name === "BasketExecuted" ? "bg-good-soft text-good" : e.name === "ExecutionSkipped" ? "bg-bad-soft text-bad" : "bg-bg-2"
                       }`}
                     >
-                      {e.name === "BasketExecuted" ? `Executed run ${e.run}` : e.name === "ExecutionSkipped" ? `Skipped · ${e.reason}` : e.name}
+                      {e.name === "BasketExecuted" ? `Executed run ${e.run}` : e.name === "ExecutionSkipped" ? `Skipped${count > 1 ? ` ×${count}` : ""} · ${e.reason}` : e.name}
                     </span>
                     <span>Schedule #{e.id}</span>
                     <a className="num ml-auto text-xs text-muted underline" href={basescanSepolia(`tx/${e.tx}`)} target="_blank" rel="noreferrer">
-                      {DateTime.fromMillis(e.at, { zone: "America/New_York" }).toFormat("d LLL HH:mm 'ET'")}
+                      {count > 1 ? `${et(firstAt)} → ${et(e.at)}` : et(e.at)}
                     </a>
                   </div>
                   {e.detail && <p className="mt-1 text-xs text-muted">{e.detail}</p>}
@@ -62,6 +68,11 @@ export default function OnchainLog() {
             })}
         </AnimatePresence>
       </ul>
+      {rows.length > LOG_ROWS_COLLAPSED && (
+        <button onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="mt-3 text-sm text-muted underline-offset-4 hover:underline">
+          {showAll ? "Show fewer" : `Show all ${rows.length} entries`}
+        </button>
+      )}
     </div>
   );
 }
