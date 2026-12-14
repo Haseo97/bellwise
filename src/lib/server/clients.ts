@@ -23,7 +23,8 @@ export function sepoliaClient(): PublicClient {
 }
 
 /** Sepolia log scans (sepolia.base.org limits eth_getLogs to 200 blocks). */
-export function sepoliaLogsClient(): PublicClient {
+export function sepoliaLogsClient(opts: { batch?: boolean } = {}): PublicClient {
   const url = process.env.BASE_SEPOLIA_LOGS_RPC_URL || "https://base-sepolia-rpc.publicnode.com";
-  return createPublicClient({ chain: baseSepolia, transport: http(url, { timeout: 15_000, retryCount: 2 }) }) as PublicClient;
+  const batch = opts.batch ? { batchSize: 50 } : undefined;
+  return createPublicClient({ chain: baseSepolia, transport: http(url, { timeout: 15_000, retryCount: 2, batch }) }) as PublicClient;
 }

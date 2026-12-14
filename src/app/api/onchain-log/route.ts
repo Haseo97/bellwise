@@ -3,7 +3,7 @@ import { parseEventLogs, type Address } from "viem";
 import { SEPOLIA_DEPLOYMENT } from "@/config/deployment";
 import { tokenByAddress } from "@/config/tokens";
 import { basketSchedulerAbi } from "@/lib/contracts/abi";
-import { sepoliaClient, sepoliaLogsClient } from "@/lib/server/clients";
+import { sepoliaLogsClient } from "@/lib/server/clients";
 import { logWindows } from "@/lib/server/logWindows";
 
 export const maxDuration = 30;
@@ -38,14 +38,12 @@ export async function GET() {
     const parsed = parseEventLogs({ abi: basketSchedulerAbi, logs }).filter((ev) =>
       ["ScheduleCreated", "ExecutionSkipped", "BasketExecuted", "LegFilled", "ScheduleCancelled"].includes(ev.eventName),
     );
-    // Block timestamps from the regular RPC (block reads there are fast; the logs RPC took ~25 s for them), a few in parallel.
-    const reader = sepoliaClient();
+    // Block timestamps in JSON-RPC batches of 50 (one call per block took ~25 s; sepolia.base.org rate-limits Vercel).
+    const reader = sepoliaLogsClient({ batch: true });
     const blocks = new Map<bigint, number>();
     const unique = [...new Set(parsed.map((ev) => ev.blockNumber))];
-    for (let i = 0; i < unique.length; i += PARALLEL) {
-      const got = await Promise.all(unique.slice(i, i + PARALLEL).map((blockNumber) => reader.getBlock({ blockNumber })));
-      for (const b of got) blocks.set(b.number!, Number(b.timestamp));
-    }
+    const got = await Promise.all(unique.map((blockNumber) => reader.getBlock({ blockNumber })));
+    for (const b of got) blocks.set(b.number!, Number(b.timestamp));
     const events = [];
     for (const ev of parsed) {
       const a = ev.args as Record<string, unknown>;
